@@ -110,8 +110,10 @@ function AddVehicle({ id, nuyen }: { id: string; nuyen: number }) {
   const [charge, setCharge] = useState(false);
   const [price, setPrice] = useState('');
   const { pending, error, run } = useAction();
-  const item = sr5Data.vehicles.find((v) => v.id === chosen);
   const found = q ? sr5Data.vehicles.filter((v) => matches(`${label(v)} ${v.name} ${v.categoryPt ?? v.category}`, q)) : sr5Data.vehicles;
+  /** Só vale o que está à vista: a busca pode ter escondido o escolhido. */
+  const item = found.find((v) => v.id === chosen);
+  const selected = item?.id ?? '';
 
   const choose = (vehicleId: string) => {
     setChosen(vehicleId);
@@ -124,7 +126,7 @@ function AddVehicle({ id, nuyen }: { id: string; nuyen: number }) {
         className="flex flex-col gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          run(() => addVehicleAction(id, { vehicleId: chosen, name, price: charge ? price : 0 }), () => {
+          run(() => addVehicleAction(id, { vehicleId: selected, name,price: charge ? price : 0 }), () => {
             setChosen('');
             setName('');
             setQ('');
@@ -132,7 +134,9 @@ function AddVehicle({ id, nuyen }: { id: string; nuyen: number }) {
         }}
       >
         <SearchInput value={q} onChange={setQ} placeholder="Buscar no catálogo…" />
-        <select className={inputClass} aria-label="Veículo ou drone" size={8} value={chosen} onChange={(e) => choose(e.target.value)}>
+        <select className={inputClass} aria-label="Veículo ou drone" size={8} value={selected} onChange={(e) => choose(e.target.value)}>
+          {/* Sem uma opção vazia, o React marca o primeiro item sozinho e clicar nele não faz nada. */}
+          <option value="" hidden />
           {found.map((v) => (
             <option key={v.id} value={v.id}>
               {label(v)} · {v.categoryPt ?? v.category}
@@ -154,7 +158,7 @@ function AddVehicle({ id, nuyen }: { id: string; nuyen: number }) {
         )}
         {charge && Number(price) > nuyen && <p className="text-xs text-warn">O saldo vai ficar negativo.</p>}
         {error && <p className="text-xs text-danger">{error}</p>}
-        <Button type="submit" variant="primary" disabled={!chosen || pending}>{pending ? 'Adicionando…' : 'Adicionar'}</Button>
+        <Button type="submit" variant="primary" disabled={!selected || pending}>{pending ? 'Adicionando…' : 'Adicionar'}</Button>
       </form>
     </Card>
   );
