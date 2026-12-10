@@ -14,11 +14,11 @@ export default function InvitePage({ params }: PageProps<'/fichas/convite/[code]
   return (
     <div className="flex flex-1 flex-col">
       <FichasNav />
-      <main className="mx-auto w-full max-w-xl flex-1 px-4 py-10 sm:px-6">
+      <div className="mx-auto w-full max-w-xl flex-1 px-4 py-10 sm:px-6">
         <Suspense fallback={<div className="h-48 animate-pulse rounded-xl border border-line bg-surface" />}>
           <Invite params={params} />
         </Suspense>
-      </main>
+      </div>
     </div>
   );
 }

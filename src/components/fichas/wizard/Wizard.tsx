@@ -105,7 +105,7 @@ export function Wizard({ account, actions }: { account?: ReactNode; actions?: Re
       </header>
 
       <div ref={mainRef} className="mx-auto grid w-full max-w-7xl flex-1 scroll-mt-32 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <main className="min-w-0">
+        <div className="min-w-0">
           <Current draft={draft} result={result} goTo={goTo} />
 
           {step.key !== 'review' && stepIssues.length > 0 && (
@@ -129,7 +129,7 @@ export function Wizard({ account, actions }: { account?: ReactNode; actions?: Re
               )}
             </div>
           </nav>
-        </main>
+        </div>
 
         <aside className="no-print hidden lg:block">
           <div className="sticky top-36 max-h-[calc(100vh-10rem)] overflow-y-auto rounded-xl border border-line bg-surface/80 p-4">
