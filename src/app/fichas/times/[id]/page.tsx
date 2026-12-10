@@ -21,11 +21,11 @@ export default function TeamPage({ params }: PageProps<'/fichas/times/[id]'>) {
   return (
     <div className="flex flex-1 flex-col">
       <FichasNav />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+      <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         <Suspense fallback={<div className="h-64 animate-pulse rounded-xl border border-line bg-surface" />}>
           <Team params={params} />
         </Suspense>
-      </main>
+      </div>
     </div>
   );
 }

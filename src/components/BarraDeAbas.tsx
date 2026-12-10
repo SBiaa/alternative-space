@@ -9,7 +9,7 @@ const logado: ItemMenu[] = [
   { label: "Jogar", href: "/jogos", tambem: ["/quiz"] },
   { label: "Diário", href: "/diario" },
   { label: "Fichas", href: "/fichas" },
-  { label: "Cabine", href: "/conta/editar" },
+  { label: "Mesa", href: "/mesa" },
 ];
 
 const publico: ItemMenu[] = [
