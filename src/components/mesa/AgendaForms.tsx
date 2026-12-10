@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import { gerarLinkDaAgendaAction, salvarRotinaAction } from '@/app/mesa/actions-agenda';
+import { useConfirmar } from '@/components/Confirmar';
 import { Button, cx, Field, inputClass } from '@/components/fichas/ui';
 import { DIAS_SEMANA } from '@/lib/diario/calendario';
 import { LIMITES, type RespostaPresenca } from '@/lib/mesa/regras';
@@ -22,6 +23,7 @@ export function RotinaForm({ campanhaId, inicial }: { campanhaId: string; inicia
   const [r, setR] = useState<Rotina>(inicial ?? ROTINA_PADRAO);
   const set = <K extends keyof Rotina>(k: K, v: Rotina[K]) => setR((x) => ({ ...x, [k]: v }));
   const { pending, erro, mensagem, run } = useMesa();
+  const { confirmar, dialogo } = useConfirmar();
   const mudouRitmo = !!inicial && ativa && (inicial.dia !== r.dia || inicial.hora !== r.hora || inicial.intervalo !== r.intervalo);
   const duracoes = DURACOES.includes(r.duracaoMin) ? DURACOES : [...DURACOES, r.duracaoMin].sort((a, b) => a - b);
 
@@ -29,13 +31,14 @@ export function RotinaForm({ campanhaId, inicial }: { campanhaId: string; inicia
     <form
       className="flex flex-col gap-4"
       aria-label="Rotina das sessões"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
         if (
           mudouRitmo &&
-          !confirm(
-            'Trocar o dia, a hora ou a frequência apaga as sessões já criadas pela rotina que ainda não aconteceram e que você não editou, e cria de novo no ritmo novo. Continuar?',
-          )
+          !(await confirmar('Mudar o ritmo das sessões?', {
+            texto: 'Trocar o dia, a hora ou a frequência apaga as sessões já criadas pela rotina que ainda não aconteceram e que você não editou, e cria de novo no ritmo novo.',
+            rotulo: 'Mudar ritmo',
+          }))
         )
           return;
         run(() => salvarRotinaAction(campanhaId, { ativa, ...r }));
@@ -93,6 +96,7 @@ export function RotinaForm({ campanhaId, inicial }: { campanhaId: string; inicia
       )}
 
       <Aviso erro={erro} mensagem={mensagem} />
+      {dialogo}
       <Button type="submit" variant="primary" className="self-start" disabled={pending || (!ativa && !inicial) || (ativa && !r.hora)}>
         {pending ? 'Salvando…' : 'Salvar rotina'}
       </Button>
@@ -108,6 +112,7 @@ export function AssinarAgenda({ token }: { token: string | null }) {
   const origin = useSyncExternalStore(noop, () => window.location.origin, () => '');
   const [copiado, setCopiado] = useState(false);
   const { pending, erro, run } = useMesa();
+  const { confirmar, dialogo } = useConfirmar();
 
   if (!token) {
     return (
@@ -129,6 +134,7 @@ export function AssinarAgenda({ token }: { token: string | null }) {
   const google = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
   return (
     <div className="flex flex-col gap-3">
+      {dialogo}
       <p className="text-sm text-muted">
         Quem tem este link vê as datas das suas sessões, então não compartilhe. Se vazar, gere um novo: o antigo para de funcionar.
       </p>
@@ -164,8 +170,8 @@ export function AssinarAgenda({ token }: { token: string | null }) {
         <Button
           variant="ghost"
           disabled={pending}
-          onClick={() => {
-            if (confirm('Gerar um link novo? O link atual para de funcionar em todas as agendas que já o usam.')) run(() => gerarLinkDaAgendaAction());
+          onClick={async () => {
+            if (await confirmar('Gerar um link novo?', { texto: 'O link atual para de funcionar em todas as agendas que já o usam.', rotulo: 'Gerar novo link', perigo: false })) run(() => gerarLinkDaAgendaAction());
           }}
         >
           Gerar novo link

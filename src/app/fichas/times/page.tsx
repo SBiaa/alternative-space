@@ -13,7 +13,7 @@ export default function TeamsPage() {
   return (
     <div className="flex flex-1 flex-col">
       <FichasNav />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
+      <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
         <h1 className="mb-2 font-display text-3xl font-semibold">Times</h1>
         <p className="mb-6 text-sm text-muted">
           Monte o time com seus companheiros de mesa: cada um entra com uma ficha pelo link de convite e todos veem como
@@ -22,7 +22,7 @@ export default function TeamsPage() {
         <Suspense fallback={<div className="h-40 animate-pulse rounded-xl border border-line bg-surface" />}>
           <Teams />
         </Suspense>
-      </main>
+      </div>
     </div>
   );
 }
