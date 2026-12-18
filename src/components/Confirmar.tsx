@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/fichas/ui';
 
@@ -54,9 +54,13 @@ export function useConfirmar(): { confirmar: (titulo: string, opcoes?: OpcoesCon
 function Janela({ pedido, responder }: { pedido: Pedido; responder: (ok: boolean) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
+  // Tem que fechar com close() antes de sair do DOM: é o close() que devolve o foco pro botão que abriu a
+  // janela. Só remover o <dialog> joga o foco no começo da página. A limpeza do layout effect roda antes da remoção.
+  useLayoutEffect(() => {
     const d = ref.current;
-    if (d && !d.open) d.showModal();
+    if (!d) return;
+    if (!d.open) d.showModal();
+    return () => d.close();
   }, []);
 
   return (
