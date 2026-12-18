@@ -43,7 +43,10 @@ async function ComSessao() {
   if (!user) return <Publico />;
   // Só decide se o link aparece. Quem protege o painel é requireAdmin(), que confere no banco.
   const admin = isAdminRole((user as { role?: unknown }).role);
-  const links = [{ label: "Base", href: "/conta", exato: true }, { label: "Diário de Bordo", href: "/diario" }, ...site.nav, ...(admin ? [{ label: "Painel", href: "/admin" }] : [])];
+  // A Mesa do Mestre só faz sentido com conta (campanhas, fichas), então entra no menu só pra quem está logado, logo depois de Fichas.
+  const nav = [...site.nav];
+  nav.splice(nav.findIndex((l) => l.href === "/fichas") + 1, 0, { label: "Mesa", href: "/mesa" });
+  const links = [{ label: "Base", href: "/conta", exato: true }, { label: "Diário de Bordo", href: "/diario" }, ...nav, ...(admin ? [{ label: "Painel", href: "/admin" }] : [])];
   return (
     <>
       <Logo href="/conta" />

@@ -11,6 +11,7 @@ import {
   liberarPaginaAction,
   revelarHandoutAction,
 } from '@/app/mesa/actions-mundo';
+import { useConfirmar } from '@/components/Confirmar';
 import { Button, cx, Field, inputClass } from '@/components/fichas/ui';
 import {
   ARQUIVOS_PERMITIDOS,
@@ -104,6 +105,7 @@ export function PaginaForm({ campanhaId, pagina, onFeito }: { campanhaId: string
 function PaginaCartao({ campanhaId, pagina, ehMestre }: { campanhaId: string; pagina: PaginaItem; ehMestre: boolean }) {
   const [editando, setEditando] = useState(false);
   const { pending, erro, mensagem, run } = useMesa();
+  const { confirmar, dialogo } = useConfirmar();
   if (editando) {
     return (
       <li className="rounded-lg border border-line bg-surface-2 p-3">
@@ -113,6 +115,7 @@ function PaginaCartao({ campanhaId, pagina, ehMestre }: { campanhaId: string; pa
   }
   return (
     <li className={cx('flex flex-col gap-2 rounded-lg border bg-surface-2 p-3', pagina.nova ? 'border-accent/60' : 'border-line')}>
+      {dialogo}
       <div className="flex flex-wrap items-center gap-2">
         <p className="mr-auto font-medium">
           {pagina.titulo}
@@ -132,8 +135,8 @@ function PaginaCartao({ campanhaId, pagina, ehMestre }: { campanhaId: string; pa
               type="button"
               disabled={pending}
               className="text-xs text-faint hover:text-danger disabled:opacity-40"
-              onClick={() => {
-                if (confirm(`Apagar a página "${pagina.titulo}"?`)) run(() => apagarPaginaAction(campanhaId, pagina.id));
+              onClick={async () => {
+                if (await confirmar(`Apagar a página "${pagina.titulo}"?`, { texto: 'Não dá para desfazer.', rotulo: 'Apagar página' })) run(() => apagarPaginaAction(campanhaId, pagina.id));
               }}
             >
               apagar
@@ -283,9 +286,11 @@ export function HandoutForm({ campanhaId, sessoes }: { campanhaId: string; sesso
 
 function HandoutCartao({ campanhaId, h, ehMestre }: { campanhaId: string; h: HandoutItem; ehMestre: boolean }) {
   const { pending, erro, mensagem, run } = useMesa();
+  const { confirmar, dialogo } = useConfirmar();
   const url = `/mesa/${campanhaId}/handouts/${h.id}/arquivo`;
   return (
     <li className={cx('flex flex-col gap-2 rounded-lg border bg-surface-2 p-3', h.revelado || !ehMestre ? 'border-line' : 'border-dashed border-line-strong')}>
+      {dialogo}
       <div className="flex flex-wrap items-center gap-2">
         <p className="mr-auto font-medium">
           {h.titulo}
@@ -302,8 +307,8 @@ function HandoutCartao({ campanhaId, h, ehMestre }: { campanhaId: string; h: Han
               type="button"
               disabled={pending}
               className="text-xs text-faint hover:text-danger disabled:opacity-40"
-              onClick={() => {
-                if (confirm(`Apagar o handout "${h.titulo}"? O arquivo também é apagado.`)) run(() => apagarHandoutAction(campanhaId, h.id));
+              onClick={async () => {
+                if (await confirmar(`Apagar o handout "${h.titulo}"?`, { texto: 'O arquivo também é apagado. Não dá para desfazer.', rotulo: 'Apagar handout' })) run(() => apagarHandoutAction(campanhaId, h.id));
               }}
             >
               apagar

@@ -13,11 +13,11 @@ export default function TeammatePage({ params }: PageProps<'/fichas/times/[id]/f
   return (
     <div className="flex flex-1 flex-col">
       <FichasNav />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
+      <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
         <Suspense fallback={<div className="h-64 animate-pulse rounded-xl border border-line bg-surface" />}>
           <Teammate params={params} />
         </Suspense>
-      </main>
+      </div>
     </div>
   );
 }

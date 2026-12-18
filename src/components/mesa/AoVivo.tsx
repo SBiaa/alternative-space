@@ -14,6 +14,7 @@ import {
   rolarNpcsAction,
   tirarDoCombateAction,
 } from '@/app/mesa/actions-ao-vivo';
+import { useConfirmar } from '@/components/Confirmar';
 import { Button, cx, inputClass } from '@/components/fichas/ui';
 import type { SistemaCampanha } from '@/lib/mesa/regras';
 import { ordenar, pontuacaoNoPasse, type Combate, type Participante } from '@/lib/mesa/regras-combate';
@@ -53,6 +54,7 @@ interface Props {
 
 export function CombateMestre({ campanhaId, sistema, combate, jogadores, npcs }: Props) {
   const { pending, erro, mensagem, run } = useMesa();
+  const { confirmar, dialogo } = useConfirmar();
   const sr5 = sistema === 'sr5';
   const ordem = ordenar(combate.participantes);
   const foraDoCombate = jogadores.filter((j) => !combate.participantes.some((p) => p.tipo === 'jogador' && p.refId === j.userId));
@@ -65,6 +67,7 @@ export function CombateMestre({ campanhaId, sistema, combate, jogadores, npcs }:
 
   return (
     <div className="flex flex-col gap-4">
+      {dialogo}
       <div className="flex flex-wrap items-center gap-2">
         <p className="mr-auto font-display text-lg font-semibold">
           {combate.ativo ? (
@@ -87,8 +90,8 @@ export function CombateMestre({ campanhaId, sistema, combate, jogadores, npcs }:
             <Button
               variant="danger"
               disabled={pending}
-              onClick={() => {
-                if (confirm('Encerrar o combate? A lista de participantes é limpa.')) run(() => encerrarCombateAction(campanhaId));
+              onClick={async () => {
+                if (await confirmar('Encerrar o combate?', { texto: 'A lista de participantes é limpa.', rotulo: 'Encerrar combate' })) run(() => encerrarCombateAction(campanhaId));
               }}
             >
               Encerrar

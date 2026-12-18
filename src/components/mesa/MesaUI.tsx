@@ -25,7 +25,8 @@ export function Pagina({ children, largura = 'max-w-6xl' }: { children: ReactNod
   return (
     <div className="flex flex-1 flex-col">
       <MesaNav />
-      <main className={cx('mx-auto w-full flex-1 px-4 py-8 sm:px-6', largura)}>{children}</main>
+      {/* O <main> é o do layout do site; um segundo deixaria o leitor de tela com duas regiões principais. */}
+      <div className={cx('mx-auto w-full flex-1 px-4 py-8 sm:px-6', largura)}>{children}</div>
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore, useTransition, type ReactNode } from 'react';
 import * as acoes from '@/app/mesa/actions';
 import type { MesaResultado } from '@/app/mesa/actions';
+import { useConfirmar } from '@/components/Confirmar';
 import { Button, cx, Field, inputClass } from '@/components/fichas/ui';
 import {
   CORES,
@@ -81,15 +82,16 @@ export function CampanhaForm({
   );
   const set = <K extends keyof CampanhaInicial>(k: K, v: CampanhaInicial[K]) => setC((x) => ({ ...x, [k]: v }));
   const { pending, erro, mensagem, run } = useMesa();
+  const { confirmar, dialogo } = useConfirmar();
   const trocouSistema = !!inicial && inicial.sistema !== c.sistema;
 
   return (
     <form
       className="flex flex-col gap-4"
       aria-label={campanhaId ? 'Editar campanha' : 'Nova campanha'}
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        if (trocouSistema && !confirm('Trocar o sistema desvincula as fichas que não forem dele. Continuar?')) return;
+        if (trocouSistema && !(await confirmar('Trocar o sistema?', { texto: 'As fichas que não forem do novo sistema são desvinculadas da campanha.', rotulo: 'Trocar', perigo: false }))) return;
         run(() => (campanhaId ? acoes.editarCampanhaAction(campanhaId, { ...c }) : acoes.criarCampanhaAction({ ...c })));
       }}
     >
@@ -158,6 +160,7 @@ export function CampanhaForm({
         <textarea className={textareaClass} maxLength={LIMITES.sinopse} value={c.sinopse} onChange={(e) => set('sinopse', e.target.value)} />
       </Field>
       <Aviso erro={erro} mensagem={mensagem} />
+      {dialogo}
       <Button type="submit" variant="primary" className="self-start" disabled={pending || !c.nome.trim()}>
         {pending ? 'Salvando…' : campanhaId ? 'Salvar campanha' : 'Criar campanha'}
       </Button>
@@ -167,14 +170,16 @@ export function CampanhaForm({
 
 export function ApagarCampanha({ campanhaId, nome }: { campanhaId: string; nome: string }) {
   const { pending, erro, run } = useMesa();
+  const { confirmar, dialogo } = useConfirmar();
   return (
     <div className="flex flex-col gap-2">
+      {dialogo}
       <Button
         variant="danger"
         className="self-start"
         disabled={pending}
-        onClick={() => {
-          if (confirm(`Apagar “${nome}”? Sessões, diário e ganchos somem. As fichas continuam com cada jogador.`))
+        onClick={async () => {
+          if (await confirmar(`Apagar “${nome}”?`, { texto: 'Sessões, diário e ganchos somem. As fichas continuam com cada jogador. Não dá para desfazer.', rotulo: 'Apagar campanha' }))
             run(() => acoes.apagarCampanhaAction(campanhaId));
         }}
       >
@@ -191,11 +196,13 @@ export function ApagarCampanha({ campanhaId, nome }: { campanhaId: string; nome:
 export function LinkDeConvite({ campanhaId, code }: { campanhaId: string; code: string }) {
   const [copiado, setCopiado] = useState(false);
   const { pending, erro, run } = useMesa();
+  const { confirmar, dialogo } = useConfirmar();
   // A origem (domínio) só existe no navegador; no servidor fica vazia.
   const origin = useSyncExternalStore(noop, () => window.location.origin, () => '');
   const url = `${origin}/mesa/convite/${code}`;
   return (
     <div className="flex flex-col gap-2">
+      {dialogo}
       <div className="flex flex-wrap gap-2">
         <input
           aria-label="Link de convite"
@@ -220,8 +227,8 @@ export function LinkDeConvite({ campanhaId, code }: { campanhaId: string; code: 
         <Button
           variant="ghost"
           disabled={pending}
-          onClick={() => {
-            if (confirm('Gerar um link novo? O link atual para de funcionar.')) run(() => acoes.trocarLinkAction(campanhaId));
+          onClick={async () => {
+            if (await confirmar('Gerar um link novo?', { texto: 'O link atual para de funcionar.', rotulo: 'Gerar novo link', perigo: false })) run(() => acoes.trocarLinkAction(campanhaId));
           }}
         >
           Gerar novo link
@@ -276,14 +283,16 @@ export function BotaoTexto({
   perigo?: boolean;
 }) {
   const { pending, erro, run } = useMesa();
+  const { confirmar: pedir, dialogo } = useConfirmar();
   return (
     <>
+      {dialogo}
       <button
         type="button"
         disabled={pending}
         className={cx('text-xs text-faint disabled:opacity-40', perigo ? 'hover:text-danger' : 'hover:text-ink')}
-        onClick={() => {
-          if (!confirmar || confirm(confirmar)) run(acao);
+        onClick={async () => {
+          if (!confirmar || (await pedir(confirmar, { rotulo: perigo ? 'Sim, continuar' : 'Confirmar', perigo: !!perigo }))) run(acao);
         }}
       >
         {children}

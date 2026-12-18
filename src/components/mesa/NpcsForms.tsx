@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { apagarNpcAction, criarNpcAction, duplicarNpcAction, editarNpcAction } from '@/app/mesa/actions-ao-vivo';
+import { useConfirmar } from '@/components/Confirmar';
 import { Button, cx, Field, inputClass } from '@/components/fichas/ui';
 import type { SistemaCampanha } from '@/lib/mesa/regras';
 import { CAMPOS_NPC, LIMITE_ATAQUES, LIMITE_NOME_NPC, LIMITE_NOTAS_NPC, NOME_TIPO_NPC, TIPOS_NPC, type DadosNpc, type TipoNpc } from '@/lib/mesa/regras-npcs';
@@ -108,6 +109,7 @@ function NpcLinha({ campanhaId, sistema, npc }: { campanhaId: string; sistema: S
   const [editando, setEditando] = useState(false);
   const [copias, setCopias] = useState('3');
   const { pending, erro, mensagem, run } = useMesa();
+  const { confirmar, dialogo } = useConfirmar();
   if (editando) {
     return (
       <li className="rounded-lg border border-line bg-surface-2 p-3">
@@ -117,6 +119,7 @@ function NpcLinha({ campanhaId, sistema, npc }: { campanhaId: string; sistema: S
   }
   return (
     <li className="flex flex-col gap-2 rounded-lg border border-line bg-surface-2 p-3">
+      {dialogo}
       <div className="flex flex-wrap items-center gap-2">
         <p className="mr-auto font-medium">
           {npc.nome}
@@ -135,8 +138,8 @@ function NpcLinha({ campanhaId, sistema, npc }: { campanhaId: string; sistema: S
           type="button"
           disabled={pending}
           className="text-xs text-faint hover:text-danger disabled:opacity-40"
-          onClick={() => {
-            if (confirm(`Apagar ${npc.nome}?`)) run(() => apagarNpcAction(campanhaId, npc.id));
+          onClick={async () => {
+            if (await confirmar(`Apagar ${npc.nome}?`, { texto: 'Não dá para desfazer.', rotulo: 'Apagar NPC' })) run(() => apagarNpcAction(campanhaId, npc.id));
           }}
         >
           apagar

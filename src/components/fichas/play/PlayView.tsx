@@ -80,7 +80,7 @@ export function PlayView({
   return (
     <div className="flex flex-1 flex-col">
       {header}
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
+      <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
         <div className="no-print mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="font-display text-3xl font-semibold">{c.name}</h1>
@@ -181,7 +181,7 @@ export function PlayView({
             <CharacterSheet draft={c.draft} result={result} showRemaining={false} />
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }
